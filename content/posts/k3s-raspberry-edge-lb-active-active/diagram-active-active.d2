@@ -1,0 +1,197 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+client: "Client" {
+  shape: rectangle
+}
+
+dns: "DNS round-robin" {
+  shape: rectangle
+  style: {
+    fill: "#fff3cd"
+    stroke: "#ffc107"
+  }
+}
+
+edge: "Edge layer" {
+  style: {
+    fill: "#f0f4ff"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  vipA: "VIP-A\n192.168.20.127" {
+    shape: hexagon
+    style: {
+      fill: "#fff3cd"
+      stroke: "#ffc107"
+    }
+  }
+
+  vipB: "VIP-B\n192.168.20.128" {
+    shape: hexagon
+    style: {
+      fill: "#fff3cd"
+      stroke: "#ffc107"
+    }
+  }
+
+  radxa01: "radxa-01\n192.168.20.10\nMASTER VI_1 · BACKUP VI_2" {
+    shape: rectangle
+    style: {
+      fill: "#d4edda"
+      stroke: "#155724"
+    }
+  }
+
+  radxa02: "radxa-02\n192.168.20.11\nBACKUP VI_1 · MASTER VI_2" {
+    shape: rectangle
+    style: {
+      fill: "#d4edda"
+      stroke: "#155724"
+    }
+  }
+
+  vipA -> radxa01 {
+    icon.shape: circle
+    icon.style.animated: true
+  }
+
+  vipB -> radxa02 {
+    icon.shape: circle
+    icon.style.animated: true
+  }
+}
+
+cluster: "K3s cluster" {
+  style: {
+    fill: "#fff5f5"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  worker1: "worker-1" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoy1: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    pods1: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoy1 -> pods1
+  }
+
+  worker2: "worker-2" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoy2: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    pods2: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoy2 -> pods2
+  }
+
+  workerN: "worker-N" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoyN: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    podsN: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoyN -> podsN
+  }
+}
+
+client -> dns: "1. resolve" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+dns -> edge.vipA: "2. VIP-A" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+dns -> edge.vipB: "2. VIP-B" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa01 -> cluster.worker1: "3. IPVS NAT\n:80 / :443" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa01 -> cluster.worker2 {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa01 -> cluster.workerN {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa02 -> cluster.worker1 {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa02 -> cluster.worker2 {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge.radxa02 -> cluster.workerN {
+  icon.shape: circle
+  icon.style.animated: true
+}

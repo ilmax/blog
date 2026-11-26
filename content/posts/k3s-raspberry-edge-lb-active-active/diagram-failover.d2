@@ -1,0 +1,186 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+client: "Client" {
+  shape: rectangle
+}
+
+dns: "DNS round-robin" {
+  shape: rectangle
+  style: {
+    fill: "#fff3cd"
+    stroke: "#ffc107"
+  }
+}
+
+vipA: "VIP-A\n192.168.20.127" {
+  shape: hexagon
+  style: {
+    fill: "#f8d7da"
+    stroke: "#dc3545"
+  }
+}
+
+vipB: "VIP-B\n192.168.20.128" {
+  shape: hexagon
+  style: {
+    fill: "#d4edda"
+    stroke: "#155724"
+  }
+}
+
+radxa01: "radxa-01\n192.168.20.10\n✕ rebooting\n(loses MASTER VI_1)" {
+  shape: rectangle
+  style: {
+    fill: "#f8d7da"
+    stroke: "#dc3545"
+    stroke-dash: 4
+  }
+}
+
+radxa02: "radxa-02\n192.168.20.11\nMASTER VI_1 (takeover)\nMASTER VI_2\nkeepalived + IPVS" {
+  shape: rectangle
+  style: {
+    fill: "#d4edda"
+    stroke: "#155724"
+  }
+}
+
+cluster: "K3s cluster" {
+  style: {
+    fill: "#fff5f5"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  worker1: "worker-1" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoy1: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    pods1: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoy1 -> pods1
+  }
+
+  worker2: "worker-2" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoy2: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    pods2: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoy2 -> pods2
+  }
+
+  workerN: "worker-N" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoyN: "Cilium Envoy" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    podsN: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoyN -> podsN
+  }
+}
+
+client -> dns: "resolve" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+dns -> vipA: "VIP-A" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+dns -> vipB: "VIP-B" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+vipA -> radxa01: {
+  style: {
+    stroke-dash: 4
+    stroke: "#dc3545"
+  }
+}
+
+vipA -> radxa02: "VRRP takeover\n(sub-second)" {
+  style: {
+    stroke: "#155724"
+    bold: true
+  }
+  icon.shape: diamond
+  icon.style.animated: true
+}
+
+vipB -> radxa02: "unchanged" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+radxa02 -> cluster.worker1: "IPVS NAT\n(both VIPs)" {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+radxa02 -> cluster.worker2 {
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+radxa02 -> cluster.workerN {
+  icon.shape: circle
+  icon.style.animated: true
+}

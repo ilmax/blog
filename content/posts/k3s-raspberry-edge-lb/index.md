@@ -1,11 +1,12 @@
 ---
-title: "K3s on Raspberry Pi — Moving the VIP outside the cluster with Keepalived"
-description: "How I replaced MetalLB L2 with a dedicated external edge layer — two Radxa Zero 3E boards running keepalived (VRRP + IPVS NAT), forwarding directly to in-cluster Traefik NodePorts, fully provisioned with Ansible"
+title: "K3s on Raspberry Pi — External Load Balancer with Keepalived"
+seoTitle: "K3s Raspberry Pi Edge Layer: Keepalived VIP, IPVS NAT, Replace MetalLB L2 with a Dedicated Load Balancer"
+description: "Replace MetalLB L2 with a dedicated external edge for your Raspberry Pi K3s cluster: two Radxa boards running keepalived (VRRP + IPVS NAT) forwarding to in-cluster Traefik NodePorts, fully provisioned with Ansible."
 date: 2026-04-18T12:43:17+02:00
 draft: false
 series: ["K3s on Raspberry PI"]
 series_order: 6
-tags: ["Kubernetes", "homelab", "rpi", "ansible", "tutorial", "networking"]
+tags: ["Kubernetes", "K3s", "keepalived", "load-balancer", "metallb", "traefik", "rpi", "homelab", "ansible", "networking", "tutorial"]
 ---
 
 ## Background

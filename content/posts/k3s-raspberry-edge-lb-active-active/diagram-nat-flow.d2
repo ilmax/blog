@@ -1,0 +1,99 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+client: "Client" {
+  shape: rectangle
+}
+
+edge: "radxa-01\n(MASTER VI_1)" {
+  shape: rectangle
+  style: {
+    fill: "#d4edda"
+    stroke: "#155724"
+  }
+}
+
+cluster: "K3s cluster" {
+  style: {
+    fill: "#fff5f5"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  worker: "worker-1\n:80 / :443" {
+    style: {
+      fill: "#f8d7da"
+      stroke: "#721c24"
+    }
+
+    envoy: "Cilium Envoy\n(host network)" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    pods: "Pods" {
+      shape: rectangle
+      style: {
+        fill: "#d4edda"
+        stroke: "#155724"
+      }
+    }
+
+    envoy -> pods: "service" {
+      style: {
+        stroke: "#2563eb"
+        font-color: "#2563eb"
+        bold: true
+      }
+      icon.shape: circle
+      icon.style.animated: true
+    }
+  }
+}
+
+client -> edge: "1. request\ndst = VIP-A" {
+  style: {
+    stroke: "#2563eb"
+    font-color: "#2563eb"
+    bold: true
+  }
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge -> cluster.worker.envoy: "2. IPVS NAT\ndst = worker:443" {
+  style: {
+    stroke: "#7c3aed"
+    font-color: "#7c3aed"
+  }
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+cluster.worker.pods -> edge: "3. reply\nMASQUERADE SNAT" {
+  style: {
+    stroke: "#0c5460"
+    font-color: "#0c5460"
+  }
+  icon.shape: circle
+  icon.style.animated: true
+}
+
+edge -> client: "4. reply\nsrc = VIP-A" {
+  style: {
+    stroke: "#dc2626"
+    font-color: "#dc2626"
+    stroke-dash: 5
+    bold: true
+  }
+  icon.shape: circle
+  icon.style.animated: true
+}
