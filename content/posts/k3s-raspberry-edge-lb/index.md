@@ -11,7 +11,9 @@ tags: ["Kubernetes", "K3s", "keepalived", "load-balancer", "metallb", "traefik",
 
 ## Background
 
+{{< lead >}}
 When you install K3s on bare metal, something needs to sit in front of the cluster and hand out external IPs for `LoadBalancer` services. The standard answer for homelabs is [MetalLB](https://metallb.io/) in L2 mode, and it works — I ran it for months with no real problems.
+{{< /lead >}}
 
 But L2 mode has a structural limitation that bothered me: the load balancer lives *inside* the cluster. One elected node becomes the ARP speaker for each VIP, all inbound traffic funnels through that single node, and failover depends on ARP propagation which can take upward of ten seconds. In managed Kubernetes the load balancer is a separate piece of infrastructure. I wanted the same separation in my homelab
 
@@ -25,9 +27,17 @@ MetalLB in L2 mode works by electing one node per `LoadBalancer` service as the 
 
 It works, but there are a few characteristics worth understanding before you decide whether it fits your needs:
 
-- **Active-standby.** Only one node handles traffic per service at a time. The other nodes are idle from the ingress perspective.
-- **The speaker is a bottleneck.** Every byte of inbound traffic passes through one node. If that node's NIC is saturated, you're saturated.
-- **The load balancer lives inside the cluster.** MetalLB is a set of pods running in your cluster. If the cluster is degraded, so is your ingress path.
+{{< feature-grid columns="3" >}}
+{{< feature icon="pause" title="Active-standby" >}}
+Only one node handles traffic per service at a time. The other nodes are idle from the ingress perspective.
+{{< /feature >}}
+{{< feature icon="gauge-high" title="The speaker is a bottleneck" >}}
+Every byte of inbound traffic passes through one node. If that node's NIC is saturated, you're saturated.
+{{< /feature >}}
+{{< feature icon="circle-exclamation" title="The load balancer lives inside the cluster" >}}
+MetalLB is a set of pods running in your cluster. If the cluster is degraded, so is your ingress path.
+{{< /feature >}}
+{{< /feature-grid >}}
 
 None of this is a bug — it's how L2 works. But for my homelab I wanted to implement something that more closely alignes to the manged Kubernetes model available in the cloud.
 
@@ -387,7 +397,20 @@ Error distribution:
   [30]  Get "https://myhomelab.domain/": dial tcp 192.168.20.127:443: connect: operation timed out
 ```
 
-30 errors out of 9986 requests from a single MASTER reboot — a 0.3% failure rate. The errors are `operation timed out` rather than `connection refused` — this is the expected behavior with NAT mode. Since all return traffic routes through the MASTER, in-flight connections that were mid-response when it went down have no return path and must wait for TCP timeout. The 6 requests that hit ~5 s latency in the histogram are likely these stragglers completing just before the timeout threshold.
+30 errors out of 9986 requests from a single MASTER reboot — a 0.3% failure rate.
+
+{{< stats columns="4" >}}
+{{< stat value="9986" label="requests" >}}Over 50 s of continuous load.
+{{< /stat >}}
+{{< stat value="30" label="timeouts" >}}All `operation timed out`, zero refused.
+{{< /stat >}}
+{{< stat value="0.3%" label="failure rate" >}}From a single MASTER reboot.
+{{< /stat >}}
+{{< stat value="~5 s" label="worst stall" >}}In-flight connections waiting on TCP timeout.
+{{< /stat >}}
+{{< /stats >}}
+
+The errors are `operation timed out` rather than `connection refused` — this is the expected behavior with NAT mode. Since all return traffic routes through the MASTER, in-flight connections that were mid-response when it went down have no return path and must wait for TCP timeout. The 6 requests that hit ~5 s latency in the histogram are likely these stragglers completing just before the timeout threshold.
 
 ### Failover
 
@@ -409,9 +432,17 @@ May 04 11:29:45 radxa-02 Keepalived_vrrp[1203]: (VI_1) Entering BACKUP STATE
 
 The sequence:
 
-1. **11:23:31** — radxa-02 starts in BACKUP state and activates health checks against all three K3s workers on their NodePorts. Note the real servers are now the workers (`.3`, `.4`, `.5`), not the edge nodes themselves.
-2. **11:29:19** — radxa-01's VRRP advertisements stop. radxa-02 promotes itself to MASTER and takes over the VIP.
-3. **11:29:45** — 26 seconds later, radxa-01 comes back with priority 100 (higher than radxa-02's 90) and reclaims MASTER. radxa-02 returns to BACKUP.
+{{< steps >}}
+{{< step number="1" title="11:23:31 — radxa-02 starts as BACKUP" >}}
+It activates health checks against all three K3s workers on their NodePorts. Note the real servers are the workers (`.3`, `.4`, `.5`), not the edge nodes themselves.
+{{< /step >}}
+{{< step number="2" title="11:29:19 — radxa-02 promotes" >}}
+radxa-01's VRRP advertisements stop. radxa-02 promotes itself to MASTER and takes over the VIP.
+{{< /step >}}
+{{< step number="3" title="11:29:45 — radxa-01 reclaims MASTER" >}}
+26 seconds later, radxa-01 comes back with priority 100 (higher than radxa-02's 90) and reclaims MASTER. radxa-02 returns to BACKUP.
+{{< /step >}}
+{{< /steps >}}
 
 The VIP transfer itself is sub-second — three missed 200 ms advertisements. The 30 timeout errors in the hey output correspond to in-flight connections that were mid-response through radxa-01 when it went down. Because NAT routes responses back through the MASTER, those connections lost their return path and had to wait for TCP timeout.
 
