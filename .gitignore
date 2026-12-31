@@ -17,3 +17,10 @@ hugo.linux
 
 # Claude Code
 CLAUDE.md
+# Local reboot/packet-drop test tool (not part of the site)
+/packet-drops.sh
+
+# Agent scratch directories (not part of the site)
+/.claude/
+/.qwen/
+/.tmp/
