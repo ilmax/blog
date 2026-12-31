@@ -78,7 +78,7 @@ edge -> cluster.worker.envoy: "2. IPVS NAT\ndst = worker:443" {
   icon.style.animated: true
 }
 
-cluster.worker.pods -> edge: "3. reply\nMASQUERADE SNAT" {
+cluster.worker.envoy -> edge: "3. reply\nMASQUERADE SNAT" {
   style: {
     stroke: "#0c5460"
     font-color: "#0c5460"
