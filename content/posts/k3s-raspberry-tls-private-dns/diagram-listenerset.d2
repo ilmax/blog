@@ -1,0 +1,76 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+gwns: "namespace: gateway-system" {
+  style: {
+    fill: "#f8f9fa"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  gw: "Gateway\n(owns the IP)" {
+    shape: rectangle
+    style: {
+      fill: "#fff3cd"
+      stroke: "#ffc107"
+    }
+  }
+}
+
+appns: "namespace: app" {
+  style: {
+    fill: "#fff5f5"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  ls: "ListenerSet\napp.example.com\n(cert-manager annotation)" {
+    shape: rectangle
+    style: {
+      fill: "#d1ecf1"
+      stroke: "#0c5460"
+    }
+  }
+
+  secret: "Secret\napp-tls" {
+    shape: rectangle
+    style: {
+      fill: "#d4edda"
+      stroke: "#155724"
+    }
+  }
+
+  route: "HTTPRoute\napp.example.com" {
+    shape: rectangle
+    style: {
+      fill: "#d1ecf1"
+      stroke: "#0c5460"
+    }
+  }
+
+  svc: "Service" {
+    shape: rectangle
+  }
+}
+
+cm: "cert-manager" {
+  shape: rectangle
+  style: {
+    fill: "#d1ecf1"
+    stroke: "#0c5460"
+  }
+}
+
+appns.ls -> gwns.gw: "parentRef"
+appns.route -> appns.ls: "parentRef"
+appns.route -> appns.svc
+cm -> appns.ls: "watch"
+cm -> appns.secret: "issue + renew" {
+  style.stroke-dash: 4
+}
+appns.ls -> appns.secret: "certificateRefs"
