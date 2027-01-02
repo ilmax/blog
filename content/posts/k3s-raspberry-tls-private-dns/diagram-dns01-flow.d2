@@ -1,0 +1,17 @@
+shape: sequence_diagram
+
+certmgr: cert-manager
+le: Let's Encrypt
+registrar: "Public DNS\n(Cloudflare)"
+technitium: "Technitium\n(private)" {style.stroke-dash: 4}
+
+certmgr -> le: "1. New order for app.example.com"
+le -> certmgr: "2. DNS-01 challenge token"
+certmgr -> registrar: "3. Create _acme-challenge TXT (API)"
+certmgr -> registrar: "4. Self-check via 1.1.1.1"
+certmgr -> le: "5. Challenge ready"
+le -> registrar: "6. Query _acme-challenge TXT"
+registrar -> le: "7. TXT value"
+le -> certmgr: "8. Certificate issued"
+certmgr -> registrar: "9. Delete TXT"
+technitium."never queried: the challenge lives only in the public zone"

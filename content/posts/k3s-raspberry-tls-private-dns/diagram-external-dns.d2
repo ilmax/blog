@@ -1,0 +1,37 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+route: "HTTPRoute\napp.example.com" {
+  shape: rectangle
+  style: {
+    fill: "#d1ecf1"
+    stroke: "#0c5460"
+  }
+}
+
+extdns: "external-dns\n(--provider=rfc2136)" {
+  shape: rectangle
+  style: {
+    fill: "#d1ecf1"
+    stroke: "#0c5460"
+  }
+}
+
+technitium: "Technitium\nzone example.com" {
+  shape: rectangle
+  style: {
+    fill: "#d4edda"
+    stroke: "#155724"
+  }
+}
+
+route -> extdns: "watch"
+extdns -> technitium: "AXFR\n(list zone, TSIG)" {
+  style.stroke-dash: 4
+}
+extdns -> technitium: "dynamic update\nadd/remove A + TXT (TSIG)"

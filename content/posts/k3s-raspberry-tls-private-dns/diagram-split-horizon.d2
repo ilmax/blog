@@ -1,0 +1,90 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+lan: "Home network (private)" {
+  style: {
+    fill: "#f8f9fa"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  client: "Laptop / phone" {
+    shape: rectangle
+  }
+
+  technitium: "Technitium\nzone: example.com\n(private, authoritative)" {
+    shape: rectangle
+    style: {
+      fill: "#d4edda"
+      stroke: "#155724"
+    }
+  }
+
+  cluster: "K3s cluster" {
+    style: {
+      fill: "#fff5f5"
+      stroke: "#6c757d"
+      stroke-dash: 4
+    }
+
+    extdns: "external-dns" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    certmgr: "cert-manager" {
+      shape: rectangle
+      style: {
+        fill: "#d1ecf1"
+        stroke: "#0c5460"
+      }
+    }
+
+    gw: "Gateway\n192.168.0.127" {
+      shape: rectangle
+      style: {
+        fill: "#fff3cd"
+        stroke: "#ffc107"
+      }
+    }
+  }
+}
+
+internet: "Internet (public)" {
+  style: {
+    fill: "#f8f9fa"
+    stroke: "#6c757d"
+    stroke-dash: 4
+  }
+
+  registrar: "Registrar DNS (Cloudflare)\nzone: example.com\n(only _acme-challenge TXT)" {
+    shape: rectangle
+    style: {
+      fill: "#fff3cd"
+      stroke: "#ffc107"
+    }
+  }
+
+  le: "Let's Encrypt" {
+    shape: rectangle
+    style: {
+      fill: "#f8d7da"
+      stroke: "#dc3545"
+    }
+  }
+}
+
+lan.cluster.extdns -> lan.technitium: "A records\n(RFC2136 + TSIG)"
+lan.client -> lan.technitium: "app.example.com?"
+lan.technitium -> lan.client: "192.168.0.127"
+lan.client -> lan.cluster.gw: "HTTPS (valid cert)"
+lan.cluster.certmgr -> internet.registrar: "TXT record\n(provider API)"
+internet.le -> internet.registrar: "verify TXT"
